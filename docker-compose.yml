@@ -1,0 +1,59 @@
+services:
+    postgres_db:
+        image: pgvector/pgvector:pg18
+        container_name: ${PROJECT_NAME}_db
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: ${DB_DATABASE}
+            POSTGRES_USER: ${DB_USERNAME}
+            POSTGRES_PASSWORD: ${DB_PASSWORD}
+        ports:
+            - '${DB_PORT}:5432'
+        volumes:
+            - postgres_data:/var/lib/postgresql
+            - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+        networks:
+            - cinemind_network
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 10s
+
+    api:
+        build:
+            context: ./backend-fastapi
+            dockerfile: Dockerfile
+            target: production
+        container_name: ${PROJECT_NAME}_api
+        restart: unless-stopped
+        env_file:
+            - .env
+        environment:
+            DB_HOST: postgres_db
+            DB_PORT: 5432
+            DB_DATABASE: ${DB_DATABASE}
+            DB_USERNAME: ${DB_USERNAME}
+            DB_PASSWORD: ${DB_PASSWORD}
+            SERVER_PORT: ${SERVER_PORT}
+        ports:
+            - '${SERVER_PORT}:8000'
+        depends_on:
+            postgres_db:
+                condition: service_healthy
+        networks:
+            - cinemind_network
+        healthcheck:
+            test: ['CMD', 'python', '-c', 'import urllib.request; urllib.request.urlopen("http://localhost:8000/health")']
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 15s
+
+networks:
+    cinemind_network:
+        driver: bridge
+
+volumes:
+    postgres_data:
