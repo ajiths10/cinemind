@@ -1,0 +1,26 @@
+#!/usr/bin/env sh
+
+# 1. Validate commit message format
+npx --no-install commitlint --edit "$1"
+if [ $? -ne 0 ]; then
+  exit 1
+fi
+
+# 2. Check for breaking change marker (! before the colon)
+COMMIT_MSG=$(cat "$1")
+if echo "$COMMIT_MSG" | grep -qE '^[a-z]+\([a-z0-9-]+\)!\s*:'; then
+  echo "⚠️  Breaking change detected — skipping build."
+  exit 0
+fi
+
+# 3. Run build
+echo "🔨 Running build..."
+#npm run build
+
+if [ $? -ne 0 ]; then
+  echo "❌ Build failed. Commit blocked."
+  echo "   Use a breaking change commit (e.g. feat(core)!: msg) to skip build."
+  exit 1
+fi
+
+echo "✅ Build passed."

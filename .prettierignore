@@ -1,0 +1,28 @@
+# Compiled output
+dist
+build
+
+# Dependencies
+node_modules
+
+# Coverage/Tests
+coverage
+.nyc_output
+
+# Package Lock files
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# OS and IDE files
+.DS_Store
+.vscode
+.idea
+
+# Temporary/Cache folders
+.temp
+.tmp
+.npm
+
+# log files
+*.log
