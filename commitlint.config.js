@@ -11,7 +11,7 @@ module.exports = {
 
         // --- Scope rules ---
         'scope-case': [2, 'always', ['kebab-case']],
-        'scope-enum': [2, 'always', ['core', 'config', 'ci', 'common', 'utils']],
+        'scope-enum': [2, 'always', ['core', 'config', 'ci', 'common', 'utils', 'movies']],
 
         // --- Subject rules ---
         'subject-empty': [2, 'never'],
