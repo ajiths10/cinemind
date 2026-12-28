@@ -1,10 +1,18 @@
-# compiled output
-/dist
-/node_modules
-/build
+# ==============================
+# Dependencies
+# ==============================
+node_modules/
 
+# ==============================
+# Build / compiled output
+# ==============================
+dist/
+build/
+
+# ==============================
 # Logs
-logs
+# ==============================
+logs/
 *.log
 npm-debug.log*
 pnpm-debug.log*
@@ -12,15 +20,27 @@ yarn-debug.log*
 yarn-error.log*
 lerna-debug.log*
 
+# ==============================
 # OS
+# ==============================
 .DS_Store
+Thumbs.db
 
-# Tests
-/coverage
-/.nyc_output
+# ==============================
+# Testing / coverage
+# ==============================
+coverage/
+.nyc_output/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
 
+# ==============================
 # IDEs and editors
-/.idea
+# ==============================
+.idea/
 .project
 .classpath
 .c9/
@@ -28,31 +48,89 @@ lerna-debug.log*
 .settings/
 *.sublime-workspace
 
-# IDE - VSCode
+# Ignore VS Code workspace files, keep shared editor config
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
 
-# dotenv environment variable files
+# ==============================
+# Environment variables / secrets
+# ==============================
 .env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
 .env.*
 !.env.example
 
-# temp directory
-.temp
-.tmp
+# ==============================
+# Temporary files
+# ==============================
+.temp/
+.tmp/
+*.tmp
+*.swp
+*.bak
 
+# ==============================
 # Runtime data
-pids
+# ==============================
+pids/
 *.pid
 *.seed
 *.pid.lock
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# ==============================
+# Python
+# ==============================
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+
+# ==============================
+# Virtual environments
+# ==============================
+.venv/
+venv/
+env/
+
+# ==============================
+# uv
+# ==============================
+# Keep uv.lock committed
+# Keep pyproject.toml committed
+
+# ==============================
+# Jupyter notebooks
+# ==============================
+.ipynb_checkpoints/
+
+# ==============================
+# AI / ML artifacts
+# ==============================
+*.model
+*.pkl
+*.pickle
+*.joblib
+*.safetensors
+*.onnx
+
+# Local model weights and caches
+models/
+model_cache/
+.huggingface/
+.cache/
+
+# ==============================
+# Datasets
+# ==============================
+data/raw/*
+data/processed/*
+
+# Keep directory placeholders
+!data/raw/.gitkeep
+!data/processed/.gitkeep
