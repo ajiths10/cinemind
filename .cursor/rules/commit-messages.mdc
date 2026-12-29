@@ -1,0 +1,42 @@
+---
+description: Commit message format for this repository
+alwaysApply: true
+---
+
+# Commit messages
+
+When writing or creating a commit message, use this format:
+
+```
+type(scope): short subject in lowercase
+- First concrete change, with identifiers in backticks.
+- Second concrete change.
+- Third concrete change.
+```
+
+## Header
+
+- Use `type(scope): subject` with a required type and scope.
+- Types: `chore`, `docs`, `feat`, `fix`, `refactor`, `style`, `test`.
+- Scopes: `core`, `config`, `ci`, `common`, `utils`, `movies`, `seeders`.
+- Keep the subject lowercase, with no trailing period.
+- Follow `commitlint.config.js` if the allowed types or scopes change.
+
+## Body
+
+- Leave one blank line after the header.
+- Use `-` bullets, one change per bullet.
+- Start each bullet with a verb such as Add, Integrate, Enable, Remove, or Update.
+- Wrap files, modules, env vars, routes, and symbols in backticks.
+- Describe what changed, not a file list.
+
+## Example
+
+```
+feat(core): add NestJS config, database, swagger, seeders, and utils setup
+
+- Integrate `ConfigModule` and TypeORM/Postgres, with `ormconfig.ts` and migration scripts.
+- Add `UtilsModule` with local network IP lookup, and `SeedersModule` to log server URLs on startup.
+- Enable Swagger docs at `api/docs` with JWT bearer auth, and set the global API prefix to `api/v1`.
+- Add `.env.example`, Prettier config, and the `seeders` commitlint scope.
+```
