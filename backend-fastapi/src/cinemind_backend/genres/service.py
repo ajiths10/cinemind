@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -7,7 +7,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from cinemind_backend.common.response import _expect_conflict_check, _validate_param
-from cinemind_backend.common.types import INACTIVE_STATUSES, STATUS_ACTIVE, STATUS_DELETED
+from cinemind_backend.common.types import (
+    INACTIVE_STATUSES,
+    STATUS_ACTIVE,
+    STATUS_DELETED,
+)
 from cinemind_backend.genres.schemas import GenreCreate, GenreUpdate
 from cinemind_backend.models import Genre
 
@@ -52,10 +56,13 @@ class GenresService:
         )
 
     def find_one(self, genre_id: int) -> Genre:
-        return self._get_genre_by_id({"genre_id": genre_id})
+        genre = self._get_genre_by_id({"genre_id": genre_id})
+        assert genre is not None
+        return genre
 
     def update(self, genre_id: int, payload: GenreUpdate) -> Genre:
         genre = self._get_genre_by_id({"genre_id": genre_id})
+        assert genre is not None
         updates = payload.model_dump(exclude_unset=True)
 
         if "name" in updates and updates["name"] is not None:
@@ -91,6 +98,7 @@ class GenresService:
 
     def remove(self, genre_id: int) -> Genre:
         genre = self._get_genre_by_id({"genre_id": genre_id})
+        assert genre is not None
         genre.status = STATUS_DELETED
         return self._update_genre_info(
             {"genre": genre, "update_third_party_services": False}
@@ -109,7 +117,7 @@ class GenresService:
         update_third_party_services = params.get("update_third_party_services", True)
         session: Session = params.get("session", self.session)
 
-        genre.updated_at = datetime.now(timezone.utc)
+        genre.updated_at = datetime.now(UTC)
         session.add(genre)
         try:
             session.commit()
@@ -136,6 +144,7 @@ class GenresService:
         genre = session.scalar(select(Genre).where(Genre.id == genre_id))
         if validation:
             _validate_param(genre, "Genre not found!")
+            assert genre is not None
             _expect_conflict_check(
                 genre.status in INACTIVE_STATUSES,
                 f"Genre is {genre.status}.",
@@ -154,6 +163,7 @@ class GenresService:
         # TODO: Cache the retrieved genre in Redis
         if validation:
             _validate_param(genre, "Genre not found!")
+            assert genre is not None
             _expect_conflict_check(
                 genre.status in INACTIVE_STATUSES,
                 f"Genre is {genre.status}.",
@@ -171,6 +181,7 @@ class GenresService:
         # TODO: Cache the retrieved genre in Redis
         if validation:
             _validate_param(genre, "Genre not found!")
+            assert genre is not None
             _expect_conflict_check(
                 genre.status in INACTIVE_STATUSES,
                 f"Genre is {genre.status}.",
@@ -188,6 +199,7 @@ class GenresService:
         # TODO: Cache the retrieved genre in Redis
         if validation:
             _validate_param(genre, "Genre not found!")
+            assert genre is not None
             _expect_conflict_check(
                 genre.status in INACTIVE_STATUSES,
                 f"Genre is {genre.status}.",

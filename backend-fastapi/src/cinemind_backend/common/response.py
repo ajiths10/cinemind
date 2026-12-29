@@ -1,11 +1,7 @@
-from typing import TypeVar
-
 from fastapi import HTTPException, status
 
-T = TypeVar("T")
 
-
-def _validate_param(param: T, msg: str) -> T:
+def _validate_param[T](param: T, msg: str) -> T:
     """Validate a parameter, raising 404 if it is empty or missing."""
     is_invalid = (
         param is None
@@ -18,10 +14,7 @@ def _validate_param(param: T, msg: str) -> T:
         )
         or (
             isinstance(param, dict)
-            and (
-                len(param) == 0
-                or all(value is None for value in param.values())
-            )
+            and (len(param) == 0 or all(value is None for value in param.values()))
         )
     )
     if is_invalid:

@@ -22,6 +22,8 @@ backend-fastapi = "cinemind_backend:main"
 [dependency-groups]
 dev = [
     "pytest>=8.0",
+    "ruff>=0.14",
+    "ty>=0.0.1",
 ]
 
 [build-system]
@@ -34,3 +36,23 @@ module-name = "cinemind_backend"
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.fastapi]
+entrypoint = "cinemind_backend.main:app"
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+src = ["src", "tests"]
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "FAST"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ty.environment]
+python = ".venv"
+root = ["./src"]

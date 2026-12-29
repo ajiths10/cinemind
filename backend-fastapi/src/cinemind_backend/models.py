@@ -61,10 +61,10 @@ class Movie(Base):
         server_default="active",
     )
 
-    genres: Mapped[list["Genre"]] = relationship(
+    genres: Mapped[list[Genre]] = relationship(
         secondary="movie_genres", back_populates="movies"
     )
-    embeddings: Mapped[list["MovieEmbedding"]] = relationship(back_populates="movie")
+    embeddings: Mapped[list[MovieEmbedding]] = relationship(back_populates="movie")
 
 
 class Genre(Base):

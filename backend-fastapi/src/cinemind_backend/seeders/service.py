@@ -53,6 +53,6 @@ def seed_genres() -> None:
         session.close()
 
 
-def seed_genres_on_startup() -> Generator[None, None, None]:
+def seed_genres_on_startup() -> Generator[None]:
     seed_genres()
     yield
