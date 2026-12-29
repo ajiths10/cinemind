@@ -40,7 +40,7 @@ export class GenresService {
 
     // << ================================================= Internal functions ===================================================== >>>
     // For internal functions... prefix them with _
-    // << =================================================== Genres Table ======================================================== >>>
+    // << ==================================================== Genres Table ======================================================== >>>
 
     /**
      * Updates the provided Genre information and optionally synchronizes updates with third-party services.
