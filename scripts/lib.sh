@@ -5,11 +5,12 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-FASTAPI_ENV_FILE="$ROOT_DIR/.env"
+COMMON_ENV_FILE="$ROOT_DIR/.env"
+FASTAPI_ENV_FILE="$ROOT_DIR/backend-fastapi/.env"
 NESTJS_ENV_FILE="$ROOT_DIR/backend-nestjs/.env"
-COMMON_COMPOSE_FILE="$ROOT_DIR/docker-compose.common.yml"
-FASTAPI_COMPOSE_FILE="$ROOT_DIR/docker-compose.yml"
-NESTJS_COMPOSE_FILE="$ROOT_DIR/docker-compose.nestjs.yml"
+COMMON_COMPOSE_FILE="$ROOT_DIR/docker-compose.yml"
+FASTAPI_COMPOSE_FILE="$ROOT_DIR/backend-fastapi/docker-compose.yml"
+NESTJS_COMPOSE_FILE="$ROOT_DIR/backend-nestjs/docker-compose.yml"
 
 log() {
     printf '%s\n' "$*"
@@ -51,23 +52,25 @@ require_env_file() {
 }
 
 load_root_env() {
-    require_env_file "$FASTAPI_ENV_FILE" ".env.example"
-    PROJECT_NAME="$(get_env_var "$FASTAPI_ENV_FILE" PROJECT_NAME)"
-    DB_PORT="$(get_env_var "$FASTAPI_ENV_FILE" DB_PORT)"
-    DB_USERNAME="$(get_env_var "$FASTAPI_ENV_FILE" DB_USERNAME)"
-    DB_DATABASE="$(get_env_var "$FASTAPI_ENV_FILE" DB_DATABASE)"
+    require_env_file "$COMMON_ENV_FILE" ".env.example"
+    PROJECT_NAME="$(get_env_var "$COMMON_ENV_FILE" PROJECT_NAME)"
+    DB_PORT="$(get_env_var "$COMMON_ENV_FILE" DB_PORT)"
+    DB_USERNAME="$(get_env_var "$COMMON_ENV_FILE" DB_USERNAME)"
+    DB_DATABASE="$(get_env_var "$COMMON_ENV_FILE" DB_DATABASE)"
 }
 
 compose_common() {
-    docker compose --env-file "$FASTAPI_ENV_FILE" -f "$COMMON_COMPOSE_FILE" "$@"
+    docker compose --env-file "$COMMON_ENV_FILE" -f "$COMMON_COMPOSE_FILE" "$@"
 }
 
 compose_fastapi() {
-    docker compose --env-file "$FASTAPI_ENV_FILE" -f "$FASTAPI_COMPOSE_FILE" "$@"
+    # Shared .env values must not override FastAPI interpolation.
+    env -u DB_HOST -u DB_PORT -u DB_USERNAME -u DB_PASSWORD -u DB_DATABASE -u SERVER_PORT -u PROJECT_NAME \
+        docker compose --env-file "$FASTAPI_ENV_FILE" -f "$FASTAPI_COMPOSE_FILE" "$@"
 }
 
 compose_nestjs() {
-    # Root .env values must not override NestJS interpolation.
+    # Shared .env values must not override NestJS interpolation.
     env -u DB_HOST -u DB_PORT -u DB_USERNAME -u DB_PASSWORD -u DB_DATABASE -u SERVER_PORT -u PROJECT_NAME \
         docker compose --env-file "$NESTJS_ENV_FILE" -f "$NESTJS_COMPOSE_FILE" "$@"
 }
@@ -112,13 +115,18 @@ ensure_database() {
 }
 
 ensure_app_databases() {
-    local nestjs_db
+    local fastapi_db nestjs_db
 
     ensure_database "$DB_DATABASE"
 
+    if [[ -f "$FASTAPI_ENV_FILE" ]]; then
+        fastapi_db="$(get_env_var "$FASTAPI_ENV_FILE" DB_DATABASE)"
+        ensure_database "$fastapi_db"
+    fi
+
     if [[ -f "$NESTJS_ENV_FILE" ]]; then
         nestjs_db="$(get_env_var "$NESTJS_ENV_FILE" DB_DATABASE)"
-        if [[ "$nestjs_db" == "$DB_DATABASE" ]]; then
+        if [[ -n "${fastapi_db:-}" && "$nestjs_db" == "$fastapi_db" ]]; then
             fail "FastAPI and NestJS DB_DATABASE values must differ so both stacks can run together"
         fi
         ensure_database "$nestjs_db"
@@ -128,7 +136,6 @@ ensure_app_databases() {
 start_db() {
     require_cmd docker
     load_root_env
-    require_env_file "$NESTJS_ENV_FILE" "backend-nestjs/.env.example"
 
     log "Starting shared postgres_db..."
     compose_common up -d postgres_db
@@ -163,20 +170,23 @@ run_oneshot() {
 }
 
 migrate_fastapi() {
+    require_env_file "$FASTAPI_ENV_FILE" "backend-fastapi/.env.example"
     log "Running FastAPI migrations..."
     run_oneshot compose_fastapi migrate
     log "FastAPI migrations complete"
 }
 
 migrate_nestjs() {
+    require_env_file "$NESTJS_ENV_FILE" "backend-nestjs/.env.example"
     log "Running NestJS migrations..."
-    run_oneshot compose_nestjs nestjs_migrate
+    run_oneshot compose_nestjs migrate
     log "NestJS migrations complete"
 }
 
 start_fastapi_api() {
     local server_port
 
+    require_env_file "$FASTAPI_ENV_FILE" "backend-fastapi/.env.example"
     server_port="$(get_env_var "$FASTAPI_ENV_FILE" SERVER_PORT)"
     log "Starting FastAPI..."
     compose_fastapi up --build -d --no-deps api
@@ -186,9 +196,10 @@ start_fastapi_api() {
 start_nestjs_api() {
     local server_port
 
+    require_env_file "$NESTJS_ENV_FILE" "backend-nestjs/.env.example"
     server_port="$(get_env_var "$NESTJS_ENV_FILE" SERVER_PORT)"
     log "Starting NestJS..."
-    compose_nestjs up --build -d --no-deps nestjs_api
+    compose_nestjs up --build -d --no-deps api
     wait_for_http "http://localhost:${server_port}/api/v1/health" "NestJS"
 }
 

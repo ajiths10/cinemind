@@ -1,14 +1,14 @@
 name: cinemind-nestjs
 
 services:
-    nestjs_migrate:
+    migrate:
         build:
-            context: ./backend-nestjs
+            context: .
             dockerfile: Dockerfile
             target: builder
         container_name: ${PROJECT_NAME}_nestjs_migrate
         env_file:
-            - ./backend-nestjs/.env
+            - .env
         environment:
             DB_HOST: postgres_db
             DB_PORT: 5432
@@ -20,15 +20,15 @@ services:
         command: ['npm', 'run', 'typeorm:run-migrations']
         restart: 'no'
 
-    nestjs_api:
+    api:
         build:
-            context: ./backend-nestjs
+            context: .
             dockerfile: Dockerfile
             target: production
         container_name: ${PROJECT_NAME}_nestjs_api
         restart: unless-stopped
         env_file:
-            - ./backend-nestjs/.env
+            - .env
         environment:
             NODE_ENV: production
             DB_HOST: postgres_db
@@ -40,7 +40,7 @@ services:
         ports:
             - '${SERVER_PORT}:${SERVER_PORT}'
         depends_on:
-            nestjs_migrate:
+            migrate:
                 condition: service_completed_successfully
         networks:
             - cinemind_network

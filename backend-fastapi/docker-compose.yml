@@ -1,0 +1,56 @@
+name: cinemind
+
+services:
+    migrate:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            target: production
+        container_name: ${PROJECT_NAME}_migrate
+        env_file:
+            - .env
+        environment:
+            DB_HOST: postgres_db
+            DB_PORT: 5432
+            DB_DATABASE: ${DB_DATABASE}
+            DB_USERNAME: ${DB_USERNAME}
+            DB_PASSWORD: ${DB_PASSWORD}
+        networks:
+            - cinemind_network
+        command: ['alembic', 'upgrade', 'head']
+        restart: 'no'
+
+    api:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            target: production
+        container_name: ${PROJECT_NAME}_api
+        restart: unless-stopped
+        env_file:
+            - .env
+        environment:
+            DB_HOST: postgres_db
+            DB_PORT: 5432
+            DB_DATABASE: ${DB_DATABASE}
+            DB_USERNAME: ${DB_USERNAME}
+            DB_PASSWORD: ${DB_PASSWORD}
+            SERVER_PORT: ${SERVER_PORT}
+        ports:
+            - '${SERVER_PORT}:8000'
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+        networks:
+            - cinemind_network
+        healthcheck:
+            test: ['CMD', 'python', '-c', 'import urllib.request; urllib.request.urlopen("http://localhost:8000/health")']
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 15s
+
+networks:
+    cinemind_network:
+        external: true
+        name: cinemind_network
