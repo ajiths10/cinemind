@@ -6,6 +6,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UtilsModule } from './utils/utils.module';
 import { MoviesModule } from './movies/movies.module';
+import { GenresModule } from './genres/genres.module';
 
 @Module({
     imports: [
@@ -26,6 +27,7 @@ import { MoviesModule } from './movies/movies.module';
         SeedersModule,
         UtilsModule,
         MoviesModule,
+        GenresModule,
     ],
     controllers: [AppController],
     providers: [AppService],
