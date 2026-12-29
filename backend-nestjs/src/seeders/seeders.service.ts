@@ -1,7 +1,10 @@
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AppDeployServerType } from '../common/types/common.types';
+import { AppDeployServerType, CommonStatusEnum } from '../common/types/common.types';
 import { UtilsService } from '../utils/utils.service';
+import { GenresService } from '../genres/genres.service';
+import { Genre } from '../genres/entities/genre.entity';
+import { genresToSeed } from './constants/genres.seed';
 
 @Injectable()
 export class SeedersService implements OnApplicationBootstrap {
@@ -14,6 +17,7 @@ export class SeedersService implements OnApplicationBootstrap {
         // Service Imports
         private readonly configService: ConfigService,
         private readonly utilsService: UtilsService,
+        private readonly genresService: GenresService,
     ) {
         this.ENVIRONMENT_NAME = this.configService.get<AppDeployServerType>('ENVIRONMENT_NAME');
         this.SERVER_PORT = this.configService.get<number>('SERVER_PORT');
@@ -32,9 +36,48 @@ export class SeedersService implements OnApplicationBootstrap {
         console.log(`- API Docs: http://localhost:${port}/${this.SWAGGER_BASE_PATH}\n`);
     }
 
+    // Function to seed initial genres
+    private async _genresSeeder() {
+        try {
+            for (const item of genresToSeed) {
+                let existingGenre = await this.genresService._getGenreByName({
+                    name: item.name,
+                    validation: false,
+                });
+                if (!existingGenre && item.tmdb_id) {
+                    existingGenre = await this.genresService._getGenreByTmdbId({
+                        tmdb_id: item.tmdb_id,
+                        validation: false,
+                    });
+                }
+                if (!existingGenre) {
+                    const genre = new Genre();
+                    genre.tmdb_id = item.tmdb_id ?? null;
+                    genre.name = item.name;
+                    genre.status = CommonStatusEnum.ACTIVE;
+                    const savedGenre = await this.genresService._updateGenreInfo({
+                        genre,
+                        updateThirdPartyServices: false,
+                    });
+                    console.log(`*** #${savedGenre.id} Genre - ${savedGenre.name} seeded successfully ***`);
+                } else if (item.tmdb_id && existingGenre.tmdb_id !== item.tmdb_id) {
+                    existingGenre.tmdb_id = item.tmdb_id;
+                    const savedGenre = await this.genresService._updateGenreInfo({
+                        genre: existingGenre,
+                        updateThirdPartyServices: false,
+                    });
+                    console.log(`*** #${savedGenre.id} Genre - ${savedGenre.name} TMDB id updated ***`);
+                }
+            }
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
     // Lifecycle hook that is called once the application has fully started and all modules are initialized.
     // For internal functions... prefix them with _
     async onApplicationBootstrap() {
+        await this._genresSeeder();
         await this._serverStart(); // Server Running Flag
     }
 }
