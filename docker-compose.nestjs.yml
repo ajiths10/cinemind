@@ -1,0 +1,61 @@
+name: cinemind-nestjs
+
+services:
+    nestjs_migrate:
+        build:
+            context: ./backend-nestjs
+            dockerfile: Dockerfile
+            target: builder
+        container_name: ${PROJECT_NAME}_nestjs_migrate
+        env_file:
+            - ./backend-nestjs/.env
+        environment:
+            DB_HOST: postgres_db
+            DB_PORT: 5432
+            DB_DATABASE: ${DB_DATABASE}
+            DB_USERNAME: ${DB_USERNAME}
+            DB_PASSWORD: ${DB_PASSWORD}
+        networks:
+            - cinemind_network
+        command: ['npm', 'run', 'typeorm:run-migrations']
+        restart: 'no'
+
+    nestjs_api:
+        build:
+            context: ./backend-nestjs
+            dockerfile: Dockerfile
+            target: production
+        container_name: ${PROJECT_NAME}_nestjs_api
+        restart: unless-stopped
+        env_file:
+            - ./backend-nestjs/.env
+        environment:
+            NODE_ENV: production
+            DB_HOST: postgres_db
+            DB_PORT: 5432
+            DB_DATABASE: ${DB_DATABASE}
+            DB_USERNAME: ${DB_USERNAME}
+            DB_PASSWORD: ${DB_PASSWORD}
+            SERVER_PORT: ${SERVER_PORT}
+        ports:
+            - '${SERVER_PORT}:${SERVER_PORT}'
+        depends_on:
+            nestjs_migrate:
+                condition: service_completed_successfully
+        networks:
+            - cinemind_network
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'node -e "fetch(\"http://localhost:${SERVER_PORT}/api/v1/health\").then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"',
+                ]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 15s
+
+networks:
+    cinemind_network:
+        external: true
+        name: cinemind_network

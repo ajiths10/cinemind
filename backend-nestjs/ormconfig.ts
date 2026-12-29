@@ -21,7 +21,7 @@ export default new ConnectionOptions.DataSource({
     logging: false,
     // logger: 'file',
 
-    migrations: ['dist/src/migrations/*{.ts,.js}'],
+    migrations: ['dist/migrations/*{.ts,.js}'],
     // cli: {
     //     migrationsDir: './src/migrations',
     // },
