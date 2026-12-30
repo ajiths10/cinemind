@@ -1,0 +1,12 @@
+---
+description: Do not add tests unless the user asks for them
+alwaysApply: true
+---
+
+# Tests
+
+Do not write or add tests unless the user explicitly asks for them.
+
+- Skip unit tests, spec files, e2e tests, and pytest files by default.
+- If a task says nothing about testing, implement the requested change only.
+- Write tests only when the user asks for tests, coverage, or a specific test file.

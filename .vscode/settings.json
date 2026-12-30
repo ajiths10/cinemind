@@ -18,6 +18,9 @@
         "editor.defaultFormatter": "esbenp.prettier-vscode"
     },
     "cSpell.words": [
-        "ollama"
+        "cinemind",
+        "nomic",
+        "ollama",
+        "qwen"
     ]
 }
