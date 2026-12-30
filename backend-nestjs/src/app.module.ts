@@ -7,6 +7,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { UtilsModule } from './utils/utils.module';
 import { MoviesModule } from './movies/movies.module';
 import { GenresModule } from './genres/genres.module';
+import { OllamaModule } from './ollama/ollama.module';
 
 @Module({
     imports: [
@@ -28,6 +29,7 @@ import { GenresModule } from './genres/genres.module';
         UtilsModule,
         MoviesModule,
         GenresModule,
+        OllamaModule,
     ],
     controllers: [AppController],
     providers: [AppService],
