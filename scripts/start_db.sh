@@ -7,4 +7,4 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 
 start_db
-log "Shared infrastructure is ready"
+log "Shared Postgres and Ollama are ready"

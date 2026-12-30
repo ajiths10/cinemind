@@ -57,6 +57,9 @@ load_root_env() {
     DB_PORT="$(get_env_var "$COMMON_ENV_FILE" DB_PORT)"
     DB_USERNAME="$(get_env_var "$COMMON_ENV_FILE" DB_USERNAME)"
     DB_DATABASE="$(get_env_var "$COMMON_ENV_FILE" DB_DATABASE)"
+    OLLAMA_PORT="$(get_env_var "$COMMON_ENV_FILE" OLLAMA_PORT)"
+    OLLAMA_CHAT_MODEL="$(get_env_var "$COMMON_ENV_FILE" OLLAMA_CHAT_MODEL)"
+    OLLAMA_EMBED_MODEL="$(get_env_var "$COMMON_ENV_FILE" OLLAMA_EMBED_MODEL)"
 }
 
 compose_common() {
@@ -91,6 +94,46 @@ wait_for_postgres() {
     done
 
     fail "Timed out waiting for postgres_db"
+}
+
+wait_for_ollama() {
+    local container_name="${PROJECT_NAME}_ollama"
+    local retries=40
+    local status
+
+    log "Waiting for ollama..."
+    for ((i = 1; i <= retries; i++)); do
+        status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$container_name" 2>/dev/null || true)"
+        if [[ "$status" == "healthy" ]]; then
+            log "ollama is ready on localhost:${OLLAMA_PORT}"
+            return 0
+        fi
+        sleep 2
+    done
+
+    fail "Timed out waiting for ollama"
+}
+
+wait_for_ollama_models() {
+    local container_name="${PROJECT_NAME}_ollama_pull"
+    local retries=900
+    local status exit_code
+
+    log "Waiting for Ollama models ${OLLAMA_CHAT_MODEL} and ${OLLAMA_EMBED_MODEL}..."
+    for ((i = 1; i <= retries; i++)); do
+        status="$(docker inspect --format '{{.State.Status}}' "$container_name" 2>/dev/null || true)"
+        exit_code="$(docker inspect --format '{{.State.ExitCode}}' "$container_name" 2>/dev/null || true)"
+        if [[ "$status" == "exited" && "$exit_code" == "0" ]]; then
+            log "Ollama models are ready"
+            return 0
+        fi
+        if [[ "$status" == "exited" && "$exit_code" != "0" ]]; then
+            fail "Ollama model pull failed with exit code ${exit_code}"
+        fi
+        sleep 2
+    done
+
+    fail "Timed out waiting for Ollama models"
 }
 
 ensure_database() {
@@ -137,10 +180,16 @@ start_db() {
     require_cmd docker
     load_root_env
 
-    log "Starting shared postgres_db..."
-    compose_common up -d postgres_db
+    log "Starting shared postgres_db and ollama..."
+    compose_common up -d postgres_db ollama
     wait_for_postgres
+    wait_for_ollama
     ensure_app_databases
+
+    log "Pulling Ollama models..."
+    compose_common rm -sf ollama_pull >/dev/null 2>&1 || true
+    compose_common up -d ollama_pull
+    wait_for_ollama_models
 }
 
 wait_for_http() {

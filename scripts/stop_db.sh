@@ -13,6 +13,6 @@ if docker ps --format '{{.Names}}' | grep -Eq "^${PROJECT_NAME}_(api|nestjs_api)
     fail "APIs are still running. Stop them first, or use ./scripts/stop_all.sh"
 fi
 
-log "Stopping shared postgres_db..."
+log "Stopping shared postgres_db and ollama..."
 compose_common down --remove-orphans
 log "Shared infrastructure stopped"

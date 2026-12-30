@@ -19,6 +19,6 @@ if [[ -f "$FASTAPI_ENV_FILE" ]]; then
     compose_fastapi down --remove-orphans
 fi
 
-log "Stopping shared postgres_db..."
+log "Stopping shared postgres_db and ollama..."
 compose_common down --remove-orphans
 log "All stacks stopped"

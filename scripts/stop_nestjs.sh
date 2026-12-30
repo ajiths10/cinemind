@@ -10,4 +10,4 @@ require_cmd docker
 require_env_file "$NESTJS_ENV_FILE" "backend-nestjs/.env.example"
 log "Stopping NestJS..."
 compose_nestjs down --remove-orphans
-log "NestJS stopped. Shared postgres_db is still running."
+log "NestJS stopped. Shared infrastructure is still running."

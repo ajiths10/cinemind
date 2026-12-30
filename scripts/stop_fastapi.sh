@@ -10,4 +10,4 @@ require_cmd docker
 require_env_file "$FASTAPI_ENV_FILE" "backend-fastapi/.env.example"
 log "Stopping FastAPI..."
 compose_fastapi down --remove-orphans
-log "FastAPI stopped. Shared postgres_db is still running."
+log "FastAPI stopped. Shared infrastructure is still running."
