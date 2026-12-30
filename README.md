@@ -14,7 +14,7 @@ Postgres and Ollama are shared by both backends and live in `docker-compose.yml`
 
 Ollama pulls two models on startup:
 
-- Chat: `OLLAMA_CHAT_MODEL` (default `qwen3.5:4b`). Ollama publishes Qwen 3.5 4B as `qwen3.5:4b`.
+- Chat: `OLLAMA_CHAT_MODEL` (default `qwen3:4b-instruct`). Ollama publishes Qwen 3.5 4B as `qwen3:4b-instruct`.
 - Embeddings: `OLLAMA_EMBED_MODEL` (default `nomic-embed-text`)
 
 Each backend owns its Compose file:

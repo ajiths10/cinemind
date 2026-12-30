@@ -37,6 +37,10 @@ services:
             DB_USERNAME: ${DB_USERNAME}
             DB_PASSWORD: ${DB_PASSWORD}
             SERVER_PORT: ${SERVER_PORT}
+            OLLAMA_HOST: ollama
+            OLLAMA_PORT: 11434
+            OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL}
+            OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL}
         ports:
             - '${SERVER_PORT}:${SERVER_PORT}'
         depends_on:
