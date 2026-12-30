@@ -13,3 +13,4 @@ htmlcov
 .env.*
 Dockerfile
 .dockerignore
+docker-compose.yml

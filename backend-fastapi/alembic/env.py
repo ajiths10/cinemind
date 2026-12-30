@@ -3,8 +3,8 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from cinemind_backend.db import Base, get_database_url
 from cinemind_backend import models  # noqa: F401
+from cinemind_backend.db import Base, get_database_url
 
 config = context.config
 config.set_main_option("sqlalchemy.url", get_database_url())
